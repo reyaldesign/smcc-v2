@@ -1,0 +1,101 @@
+-- Idempotent: runs on first boot of a fresh volume and can be re-applied any time.
+-- Rule: every table holding client data has client_id, and every query is filtered by a client the user may open.
+
+create table if not exists users (
+  id            serial primary key,
+  email         text not null,
+  name          text not null,
+  password_hash text,                       -- null for a person who will only use Google sign-in
+  role          text not null default 'team' check (role in ('admin', 'team', 'viewer')),
+  active        boolean not null default true,
+  created_at    timestamptz not null default now(),
+  last_login    timestamptz
+);
+create unique index if not exists users_email_uq on users (lower(email));
+
+create table if not exists clients (
+  id               serial primary key,
+  name             text not null,
+  industry         text not null default '',
+  services         text not null default '',   -- what the client sells, for the services lens of research
+  image            text,
+  clickup_url      text,                        -- the client's ClickUp list
+  last_report_url  text,
+  last_report_at   date,
+  next_report_due  date,
+  archived         boolean not null default false,
+  created_at       timestamptz not null default now()
+);
+
+-- Admins see every client without rows here. Team and viewer see only the clients listed.
+create table if not exists client_access (
+  user_id   int not null references users(id) on delete cascade,
+  client_id int not null references clients(id) on delete cascade,
+  primary key (user_id, client_id)
+);
+
+create table if not exists social_accounts (
+  id                serial primary key,
+  client_id         int  not null references clients(id) on delete cascade,
+  network           text not null,
+  handle            text,
+  metricool_blog_id text,
+  unique (client_id, network)
+);
+
+create table if not exists brand_profiles (
+  client_id    int primary key references clients(id) on delete cascade,
+  voice        text not null default '',
+  tone         text not null default '',
+  audience     text not null default '',
+  cta_style    text not null default '',
+  words_use    text[] not null default '{}',
+  words_avoid  text[] not null default '{}',
+  hashtags     text[] not null default '{}',
+  colors       text not null default '',
+  fonts        text not null default '',
+  visual_notes text not null default '',
+  dos          text not null default '',
+  donts        text not null default '',
+  source       text not null default 'manual',  -- manual | excel | clickup
+  updated_by   text,
+  updated_at   timestamptz not null default now()
+);
+
+-- Daily series in our own names: followers | views | visits | posts | gained | lost
+create table if not exists daily_metrics (
+  client_id int  not null references clients(id) on delete cascade,
+  network   text not null,
+  metric    text not null,
+  day       date not null,
+  value     double precision not null,
+  primary key (client_id, network, metric, day)
+);
+
+create table if not exists posts (
+  client_id    int  not null references clients(id) on delete cascade,
+  network      text not null,
+  url          text not null,
+  kind         text,
+  published_at timestamp not null,
+  caption      text not null default '',
+  image        text,
+  views        int,
+  reach        int,
+  likes        int,
+  comments     int,
+  shares       int,
+  saves        int,
+  primary key (client_id, network, url)
+);
+create index if not exists posts_client_date on posts (client_id, published_at desc);
+
+create table if not exists imports (
+  id         serial primary key,
+  client_id  int references clients(id) on delete cascade,
+  kind       text not null,                    -- posts_csv | daily_csv | profile_xlsx
+  filename   text,
+  rows       int not null default 0,
+  created_by text,
+  created_at timestamptz not null default now()
+);
