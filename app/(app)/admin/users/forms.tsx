@@ -47,7 +47,7 @@ export function UserForm({ u, clients }: { u?: U; clients: C[] }) {
               {c.name}
             </label>
           ))}
-          {clients.length === 0 && <span className="text-sm text-zinc-600">Add clients first.</span>}
+          {clients.length === 0 && <span className="text-sm text-[var(--muted)]">Add clients first.</span>}
         </div>
       </fieldset>
       {u && (

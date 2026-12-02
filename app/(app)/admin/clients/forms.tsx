@@ -27,7 +27,7 @@ export function ClientForm({ c }: { c?: C }) {
     <label className="block">
       <span className="label">{label}</span>
       <input name={name} type={type} defaultValue={v ?? ""} className="field" required={name === "name"} />
-      {help && <span className="mt-0.5 block text-xs text-zinc-600">{help}</span>}
+      {help && <span className="mt-0.5 block text-xs text-[var(--muted)]">{help}</span>}
     </label>
   );
   return (

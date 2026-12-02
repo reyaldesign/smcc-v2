@@ -2,37 +2,52 @@
 
 @theme inline {
   --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
 }
 
-/* Light theme only. The scaffold's dark-mode switch made text near-white on our light cards. */
+/* Light theme only. All colours live here: change this block to re-skin the whole app.
+   Reyal Design: the maroon-black of the logo, the site's red (#A20E26) and amber (#FFAD08), on a warm cream page. */
 :root {
   color-scheme: light;
-  /* Reyal Design: the deep maroon-black of the logo gradient, the site's red (#A20E26) and amber (#FFAD08). */
-  --brand: #1f0b10;
-  --brand-2: #36131c;
+  --bg: #faf6f1;
+  --surface: #fffdfa;
+  --brand: #1f0b10; /* sidebar */
+  --brand-2: #36131c; /* hover on the sidebar */
   --brand-3: #5c1a29;
   --accent: #a20e26;
   --accent-2: #84091f;
   --gold: #ffad08;
-  --line: #e9e9f0;
+  --line: #ece4da;
+  --ink: #1f1b2d;
+  --muted: #6b6560; /* 5.3:1 on the cream page */
+  /* Four soft tiles, like the reference. Dark text on all of them. */
+  --tile-1: #f4c9d0;
+  --tile-2: #f6dfb4;
+  --tile-3: #e9d5cf;
+  --tile-4: #f1e6c8;
 }
 
 body {
-  background: #fff;
-  color: #1f1b2d;
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-sans);
 }
 
+h1.display, h2.display, .display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
 .card {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 18px;
 }
 
 .field {
   width: 100%;
-  border: 1px solid #dfdfe8;
-  border-radius: 8px;
+  border: 1px solid #e0d6ca;
+  border-radius: 10px;
   background: #fff;
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
@@ -45,8 +60,8 @@ body {
 .btn {
   background: var(--accent);
   color: #fff;
-  border-radius: 8px;
-  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
   font-size: 0.875rem;
   font-weight: 700;
   transition: background 0.15s;
@@ -57,33 +72,49 @@ body {
 .btn:disabled {
   opacity: 0.6;
 }
+.btn-quiet {
+  border: 1px solid #e0d6ca;
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #3a3036;
+  background: #fff;
+}
+.btn-quiet:hover {
+  background: #f6efe7;
+}
 
 .label {
   display: block;
   margin-bottom: 0.25rem;
   font-size: 0.75rem;
-  color: #6f6b80;
+  color: var(--muted);
 }
 
-/* Metricool-style KPI tile: pastel background, dark text. White text on these pastels measured
-   only 1.8 to 3.0:1; dark text gives 5.6 to 9.1:1 (WCAG AA needs 4.5:1). */
+/* KPI tile: soft colour, dark text (WCAG AA). */
 .tile {
-  min-width: 6.5rem;
-  border-radius: 8px;
-  padding: 0.55rem 0.9rem;
-  text-align: center;
-  color: #1f1b2d;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 1.1rem 1.25rem;
+  color: var(--ink);
 }
-.tile b {
-  display: block;
-  font-size: 1.45rem;
-  line-height: 1.2;
-  font-weight: 800;
-}
-.tile span {
-  display: block;
-  font-size: 0.72rem;
+.tile .tile-label {
+  font-size: 0.85rem;
   font-weight: 600;
+}
+.tile .tile-value {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.tile .tile-note {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: #4a413f;
 }
 
 /* Keyboard users must always see where focus is. */
@@ -91,12 +122,7 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.tile-grey {
-  background: #e4e6eb;
-  color: #3a3650;
-}
 
-/* Client report: print or save as PDF from the browser. */
 @media print {
   body {
     background: #fff;
@@ -111,17 +137,4 @@ body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-}
-
-.btn-quiet {
-  border: 1px solid #dfdfe8;
-  border-radius: 8px;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: #3a3650;
-  background: #fff;
-}
-.btn-quiet:hover {
-  background: #f6f6fa;
 }

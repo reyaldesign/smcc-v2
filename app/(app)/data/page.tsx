@@ -14,13 +14,13 @@ export default async function Data() {
 
   const table = (title: string, rows: { network: string; from: string; to: string; n: number }[], unit: string) => (
     <section className="card p-5">
-      <h2 className="mb-2 text-sm font-bold">{title}</h2>
+      <h2 className="mb-2 display text-base font-semibold">{title}</h2>
       {rows.length === 0 ? (
-        <p className="text-sm text-zinc-600">Nothing stored yet.</p>
+        <p className="text-sm text-[var(--muted)]">Nothing stored yet.</p>
       ) : (
         <table className="w-full text-sm">
           <caption className="sr-only">{title} by network</caption>
-          <thead className="text-left text-xs text-zinc-600">
+          <thead className="text-left text-xs text-[var(--muted)]">
             <tr><th scope="col" className="py-1 font-semibold">Network</th><th scope="col" className="font-semibold">From</th><th scope="col" className="font-semibold">To</th><th scope="col" className="text-right font-semibold">{unit}</th></tr>
           </thead>
           <tbody>
@@ -38,8 +38,8 @@ export default async function Data() {
 
   return (
     <>
-      <h1 className="text-xl font-bold tracking-tight">Data: {client.name}</h1>
-      <p className="mb-5 mt-1 text-sm text-zinc-600">
+      <h1 className="display text-3xl font-semibold tracking-tight">Data: {client.name}</h1>
+      <p className="mb-5 mt-1 text-sm text-[var(--muted)]">
         Performance data feeds the analysis and recommendations. Until Metricool is connected by API, import an export here. Importing the same rows again updates them instead of duplicating.
       </p>
 
@@ -51,24 +51,24 @@ export default async function Data() {
       {canEdit && (
         <div className="space-y-4">
           <section className="card p-5">
-            <h2 className="text-sm font-bold">Import posts (CSV)</h2>
-            <p className="mb-3 mt-1 text-xs text-zinc-600">Needs a date column and a link column. Reads reach, views, likes, comments, shares, saves, format and caption when present.</p>
+            <h2 className="display text-base font-semibold">Import posts (CSV)</h2>
+            <p className="mb-3 mt-1 text-xs text-[var(--muted)]">Needs a date column and a link column. Reads reach, views, likes, comments, shares, saves, format and caption when present.</p>
             <CsvForm kind="posts" />
           </section>
           <section className="card p-5">
-            <h2 className="text-sm font-bold">Import daily stats (CSV)</h2>
-            <p className="mb-3 mt-1 text-xs text-zinc-600">Needs a date column plus any of: followers, views, visits, posts, gained, lost.</p>
+            <h2 className="display text-base font-semibold">Import daily stats (CSV)</h2>
+            <p className="mb-3 mt-1 text-xs text-[var(--muted)]">Needs a date column plus any of: followers, views, visits, posts, gained, lost.</p>
             <CsvForm kind="daily" />
           </section>
         </div>
       )}
 
       <section className="card mt-5 p-5">
-        <h2 className="mb-2 text-sm font-bold">Recent imports</h2>
+        <h2 className="mb-2 display text-base font-semibold">Recent imports</h2>
         {imports.rows.length === 0 ? (
-          <p className="text-sm text-zinc-600">None yet.</p>
+          <p className="text-sm text-[var(--muted)]">None yet.</p>
         ) : (
-          <ul className="space-y-1 text-sm text-zinc-600">
+          <ul className="space-y-1 text-sm text-[var(--muted)]">
             {imports.rows.map((i, k) => (
               <li key={k}>{i.at} · {i.kind.replace("_", " ")} · {i.filename} · {i.rows} rows · {i.created_by}</li>
             ))}

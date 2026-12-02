@@ -18,7 +18,7 @@ export function ProfileForm({ p, readOnly }: { p: P | null; readOnly: boolean })
     <label className="block">
       <span className="label">{label}</span>
       <textarea name={name} rows={rows} defaultValue={String(p?.[name] ?? "")} readOnly={readOnly} className="field" />
-      {help && <span className="mt-0.5 block text-xs text-zinc-600">{help}</span>}
+      {help && <span className="mt-0.5 block text-xs text-[var(--muted)]">{help}</span>}
     </label>
   );
   const list = (name: string, label: string, hash = false) => (
@@ -31,7 +31,7 @@ export function ProfileForm({ p, readOnly }: { p: P | null; readOnly: boolean })
         defaultValue={((p?.[name] as string[] | undefined) ?? []).map((t) => (hash ? `#${t}` : t)).join(", ")}
         className="field"
       />
-      <span className="mt-0.5 block text-xs text-zinc-600">Separate with commas</span>
+      <span className="mt-0.5 block text-xs text-[var(--muted)]">Separate with commas</span>
     </label>
   );
   return (

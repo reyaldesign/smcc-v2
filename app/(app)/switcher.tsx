@@ -23,13 +23,14 @@ export function Logo({ a, size, round }: { a: Pick<Client, "name" | "image">; si
 // Brand picker in the top bar, like Metricool's: a list with each brand's logo, name, connected networks and role.
 // It has a search box because there are many brands. Tab moves through the list, Escape closes it and returns focus.
 export default function Switcher({
-  accounts,
+  clients: accounts,
   current,
   action,
 }: {
-  accounts: Client[];
+  clients: Client[];
   current?: number;
   action: (fd: FormData) => Promise<void>;
+  variant?: "sidebar";
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -60,7 +61,7 @@ export default function Switcher({
   const shown = accounts.filter((a) => a.name.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="relative w-full">
       <button
         ref={trigger}
         type="button"
@@ -68,10 +69,13 @@ export default function Switcher({
         aria-controls="client-picker"
         aria-label={`Change client. Current client: ${selected?.name ?? "none"}`}
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 rounded-lg bg-[var(--brand-2)] py-1 pl-1 pr-2 text-left hover:bg-[var(--brand-3)]"
+        className="flex w-full items-center gap-3 rounded-2xl bg-[var(--brand-2)] p-2 text-left hover:bg-[var(--brand-3)]"
       >
-        {selected && <Logo a={selected} size={28} />}
-        <span className="hidden max-w-20 truncate text-[13px] font-semibold text-white min-[420px]:inline sm:max-w-36 md:max-w-56">{selected?.name}</span>
+        {selected && <Logo a={selected} size={36} round />}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-bold text-white">{selected?.name ?? "No client"}</span>
+          <span className="block truncate text-xs text-white/60">{selected?.industry || selected?.networks.join(", ") || "Choose a client"}</span>
+        </span>
         <svg viewBox="0 0 24 24" className="h-4 w-4 text-white/70" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 9l6 6 6-6" />
         </svg>
@@ -82,7 +86,7 @@ export default function Switcher({
         id="client-picker"
         role="group"
         aria-label="Choose a client"
-        className={`${open ? "" : "hidden"} absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-lg border border-[var(--line)] bg-white text-zinc-800 shadow-2xl`}
+        className={`${open ? "" : "hidden"} absolute left-0 z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] md:w-[calc(100%+4rem)] overflow-hidden rounded-lg border border-[var(--line)] bg-white text-zinc-800 shadow-2xl`}
       >
         <div className="border-b border-[var(--line)] p-2">
           <input ref={search} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clients" aria-label="Search clients" className="field" />
