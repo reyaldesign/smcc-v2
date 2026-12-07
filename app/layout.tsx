@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Fraunces, Nunito } from "next/font/google";
+import { Poppins, Urbanist } from "next/font/google";
 import "./globals.css";
 
-const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
+const urbanist = Urbanist({ variable: "--font-urbanist", subsets: ["latin"] });
+const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
   title: "Social Media Command Center",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${nunito.variable} ${fraunces.variable} h-full antialiased`}>
+    <html lang="en" className={`${urbanist.variable} ${poppins.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

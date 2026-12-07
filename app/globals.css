@@ -1,30 +1,29 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-nunito), system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-urbanist), system-ui, sans-serif;
+  --font-display: var(--font-poppins), system-ui, sans-serif;
 }
 
-/* Light theme only. All colours live here: change this block to re-skin the whole app.
-   Reyal Design: the maroon-black of the logo, the site's red (#A20E26) and amber (#FFAD08), on a warm cream page. */
+/* Reyal Design brand, taken from client.reyaldesign.com: near-black #0b0b0c, red #c4132f,
+   Poppins for headings and Urbanist for text. All colours live here: change this block to re-skin the app. */
 :root {
   color-scheme: light;
-  --bg: #faf6f1;
-  --surface: #fffdfa;
-  --brand: #1f0b10; /* sidebar */
-  --brand-2: #36131c; /* hover on the sidebar */
-  --brand-3: #5c1a29;
-  --accent: #a20e26;
-  --accent-2: #84091f;
-  --gold: #ffad08;
-  --line: #ece4da;
-  --ink: #1f1b2d;
-  --muted: #6b6560; /* 5.3:1 on the cream page */
-  /* Four soft tiles, like the reference. Dark text on all of them. */
-  --tile-1: #f4c9d0;
-  --tile-2: #f6dfb4;
-  --tile-3: #e9d5cf;
-  --tile-4: #f1e6c8;
+  --bg: #f6f6f7;
+  --surface: #ffffff;
+  --brand: #0b0b0c; /* sidebar and banner */
+  --brand-2: #1b1b1f; /* hover on the sidebar */
+  --brand-3: #32323a;
+  --accent: #c4132f;
+  --accent-2: #a30f27;
+  --gold: #ffffff;
+  --line: #e4e4e8;
+  --ink: #0b0b0c;
+  --muted: #62626c; /* 5.6:1 on the page */
+  --tile-1: #f7d3d9;
+  --tile-2: #e9e9ec;
+  --tile-3: #f1dde0;
+  --tile-4: #dedee3;
 }
 
 body {
@@ -46,7 +45,7 @@ h1.display, h2.display, .display {
 
 .field {
   width: 100%;
-  border: 1px solid #e0d6ca;
+  border: 1px solid #d6d6dc;
   border-radius: 10px;
   background: #fff;
   padding: 0.5rem 0.75rem;
@@ -73,16 +72,16 @@ h1.display, h2.display, .display {
   opacity: 0.6;
 }
 .btn-quiet {
-  border: 1px solid #e0d6ca;
+  border: 1px solid #d6d6dc;
   border-radius: 999px;
   padding: 0.5rem 1.1rem;
   font-size: 0.875rem;
   font-weight: 700;
-  color: #3a3036;
+  color: #2a2a30;
   background: #fff;
 }
 .btn-quiet:hover {
-  background: #f6efe7;
+  background: #eeeef1;
 }
 
 .label {
@@ -109,12 +108,12 @@ h1.display, h2.display, .display {
   font-family: var(--font-display);
   font-size: 2.4rem;
   line-height: 1.1;
-  font-weight: 600;
+  font-weight: 700;
 }
 .tile .tile-note {
   margin-top: 0.35rem;
   font-size: 0.75rem;
-  color: #4a413f;
+  color: #44444c;
 }
 
 /* Keyboard users must always see where focus is. */

@@ -28,7 +28,7 @@ export function WeekdayBars({ avg, top }: { avg: (number | null)[]; top: number 
             {top === i && <span className="mb-1 text-xs font-bold tabular-nums">{fmt(Math.round(v ?? 0))}</span>}
             <div
               className="w-full max-w-9 rounded-full"
-              style={{ height: `${v === null ? 4 : Math.max(5, (v / max) * 100)}%`, background: top === i ? "var(--brand-3)" : "#eadfd2" }}
+              style={{ height: `${v === null ? 4 : Math.max(5, (v / max) * 100)}%`, background: top === i ? "var(--brand-3)" : "#dcdce1" }}
             />
             <span className="sr-only">{v === null ? `${FULL[i]}: no posts` : `${FULL[i]}: ${exact(Math.round(v))} average views`}</span>
           </li>
@@ -58,7 +58,7 @@ export function Gauge({ value, label }: { value: number; label: string }) {
             y1={cy + r1 * Math.sin(a)}
             x2={cx + r2 * Math.cos(a)}
             y2={cy + r2 * Math.sin(a)}
-            stroke={i < filled ? "var(--accent)" : "#eadfd2"}
+            stroke={i < filled ? "var(--accent)" : "#dcdce1"}
             strokeWidth="3.2"
             strokeLinecap="round"
           />

@@ -78,6 +78,8 @@ export function Sidebar({
   const path = usePathname();
   return (
     <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-[var(--brand)] p-4 text-white md:flex">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/reyal-logo.webp" alt="Reyal Design" width={300} height={49} className="mb-5 h-7 w-auto self-start" />
       <Switcher clients={clients} current={current} action={switchAction} variant="sidebar" />
       <nav aria-label="Main" className="mt-6 flex-1 space-y-5">
         {useItems(admin).map((g) => (
