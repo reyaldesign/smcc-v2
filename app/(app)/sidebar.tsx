@@ -26,7 +26,7 @@ const GROUPS: Group[] = [
       { label: "Research", soon: true, sub: true },
       { label: "Develop", soon: true, sub: true },
       { label: "Film", soon: true, sub: true },
-      { label: "Calendar", soon: true, sub: true },
+      { href: "/calendar", label: "Calendar", sub: true },
       { label: "Trending Topics", icon: "M13 3L5 14h6l-1 7 8-11h-6z", soon: true },
     ],
   },
