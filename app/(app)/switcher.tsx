@@ -86,12 +86,12 @@ export default function Switcher({
         id="client-picker"
         role="group"
         aria-label="Choose a client"
-        className={`${open ? "" : "hidden"} absolute left-0 z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] md:w-[calc(100%+4rem)] overflow-hidden rounded-lg border border-[var(--line)] bg-white text-zinc-800 shadow-2xl`}
+        className={`${open ? "" : "hidden"} absolute left-0 z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] md:w-full overflow-hidden rounded-lg border border-[var(--line)] bg-white text-zinc-800 shadow-2xl`}
       >
         <div className="border-b border-[var(--line)] p-2">
           <input ref={search} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clients" aria-label="Search clients" className="field" />
         </div>
-        <form action={action} className="max-h-[70vh] overflow-y-auto">
+        <form action={action} className="max-h-[60vh] overflow-y-auto">
           {shown.map((a) => (
             <button
               key={a.id}
@@ -101,9 +101,9 @@ export default function Switcher({
               onClick={() => setOpen(false)}
               className={`flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-zinc-50 ${a.id === selected?.id ? "bg-zinc-100" : ""}`}
             >
-              <Logo a={a} size={54} />
+              <Logo a={a} size={40} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold">{a.name}</span>
+                <span className="block line-clamp-2 text-[13px] font-semibold leading-tight">{a.name}</span>
                 <span className="mt-1 flex gap-1 text-zinc-800">
                   {a.networks.map((n) => (
                     <NetIcon key={n} network={n} className="h-[18px] w-[18px]" />
