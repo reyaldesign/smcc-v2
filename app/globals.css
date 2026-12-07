@@ -57,6 +57,7 @@ h1.display, h2.display, .display {
 }
 
 .btn {
+  white-space: nowrap;
   background: var(--accent);
   color: #fff;
   border-radius: 999px;

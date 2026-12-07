@@ -22,7 +22,7 @@ const GROUPS: Group[] = [
     title: "Strategy",
     items: [
       { label: "Content Planner", icon: "M5 4h5v16H5zM14 4h5v9h-5z", soon: true },
-      { label: "Ideas", soon: true, sub: true },
+      { href: "/ideas", label: "Ideas", sub: true },
       { label: "Research", soon: true, sub: true },
       { label: "Develop", soon: true, sub: true },
       { label: "Film", soon: true, sub: true },
@@ -93,7 +93,7 @@ export function Sidebar({
                       href={i.href}
                       prefetch
                       aria-current={isActive(path, i.href) ? "page" : undefined}
-                      className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold ${isActive(path, i.href) ? "bg-[var(--tile-1)] text-[var(--brand)]" : "text-white/80 hover:bg-[var(--brand-2)] hover:text-white"}`}
+                      className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold ${i.sub ? "ml-5" : ""} ${isActive(path, i.href) ? "bg-[var(--tile-1)] text-[var(--brand)]" : "text-white/80 hover:bg-[var(--brand-2)] hover:text-white"}`}
                     >
                       {i.icon && <Ico d={i.icon} />}
                       {i.label}
