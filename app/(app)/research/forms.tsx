@@ -19,11 +19,12 @@ export function AddCompetitorForm() {
         <select name="network" className="field">
           <option>instagram</option>
           <option>tiktok</option>
+          <option>website</option>
         </select>
       </label>
       <label>
-        <span className="label">Handle or profile link</span>
-        <input name="handle" required placeholder="@example" className="field" />
+        <span className="label">Handle, profile link or website</span>
+        <input name="handle" required placeholder="@example or example.com" className="field" />
       </label>
       <label>
         <span className="label">Name (optional)</span>

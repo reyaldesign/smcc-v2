@@ -3,7 +3,7 @@ import "server-only";
 // Live competitor posts from Apify (public pages). One call per competitor, results come back in the same request.
 export type CompetitorPost = {
   url: string;
-  kind: "reel" | "video" | "carousel" | "image";
+  kind: "reel" | "video" | "carousel" | "image" | "page";
   published_at: string | null;
   caption: string;
   image: string | null;
@@ -16,9 +16,10 @@ export type CompetitorPost = {
 };
 export type Fetched = { followers: number | null; posts: CompetitorPost[] };
 
-export const RESEARCH_NETWORKS = ["instagram", "tiktok"] as const;
+export const RESEARCH_NETWORKS = ["instagram", "tiktok", "website"] as const;
 const DAYS = 60;
 const PER_COMPETITOR = 30;
+const SITE_PAGES = 12;
 
 // Hidden counts come back as -1 or missing: treat both as unknown.
 const n = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
@@ -67,6 +68,29 @@ export function fromTikTok(items: Row[]): CompetitorPost[] {
     });
 }
 
+// A crawled web page, kept in the same table as social posts: no numbers, no date, the title leads the text.
+export function fromWebsite(items: Row[]): CompetitorPost[] {
+  return items
+    .filter((i) => typeof i.url === "string" && s(i.text).trim().length > 80)
+    .map((i) => {
+      const meta = (i.metadata ?? {}) as Row;
+      const title = s(meta.title).trim() || s(meta.description).trim() || "Untitled page";
+      return {
+        url: i.url as string,
+        kind: "page",
+        published_at: null,
+        caption: `${title}\n${s(i.text).trim().slice(0, 2000)}`,
+        image: null,
+        views: null,
+        likes: null,
+        comments: null,
+        shares: null,
+        saves: null,
+        duration: null,
+      };
+    });
+}
+
 async function run(actor: string, input: object): Promise<Row[]> {
   const token = process.env.APIFY_TOKEN;
   if (!token) throw new Error("APIFY_TOKEN is not set on the server");
@@ -97,6 +121,13 @@ export async function fetchCompetitor(network: string, handle: string): Promise<
     });
     const fans = (items[0]?.authorMeta as Row | undefined)?.fans;
     return { followers: n(fans), posts: fromTikTok(items) };
+  }
+  if (network === "website") {
+    // Plain HTTP crawler (no browser): cheapest. Stays on the start domain, home page plus the pages it links to.
+    const items = await run("apify~website-content-crawler", {
+      startUrls: [{ url: `https://${handle}` }], maxCrawlPages: SITE_PAGES, maxCrawlDepth: 1, crawlerType: "cheerio", maxResults: SITE_PAGES,
+    });
+    return { followers: null, posts: fromWebsite(items) };
   }
   throw new Error(`${network} is not supported yet`);
 }

@@ -10,6 +10,7 @@ type Post = {
   id: number; network: string; kind: string; url: string; caption: string; views: number | null; likes: number | null;
   comments: number | null; shares: number | null; published_at: string | null; handle: string; eng: number | null; studied: boolean;
 };
+type Page = { id: number; url: string; caption: string; handle: string; studied: boolean };
 type Note = {
   id: number; network: string | null; post_url: string | null; format: string; topic: string; hook: string; why_it_works: string;
   we_do_it: string; our_take: string; handle: string | null;
@@ -32,7 +33,7 @@ export default async function Research({ searchParams }: { searchParams: Promise
   const q = await searchParams;
   const sort: SortKey = q.sort && q.sort in SORTS ? (q.sort as SortKey) : "engagement";
 
-  const [{ rows: comps }, { rows: top }, { rows: notes }] = await Promise.all([
+  const [{ rows: comps }, { rows: top }, { rows: notes }, { rows: pages }] = await Promise.all([
     db.query<Comp>("select id, network, handle, name, followers, fetched_at::text from competitors where client_id=$1 order by network, handle", [client.id]),
     db.query<Post>(
       `select p.id, p.network, p.kind, p.url, p.caption, p.views, p.likes, p.comments, p.shares, p.published_at::text, c.handle,
@@ -46,6 +47,12 @@ export default async function Research({ searchParams }: { searchParams: Promise
     db.query<Note>(
       `select n.id, n.network, n.post_url, n.format, n.topic, n.hook, n.why_it_works, n.we_do_it, n.our_take, c.handle
        from research_notes n left join competitors c on c.id = n.competitor_id where n.client_id=$1 order by n.id desc limit 50`,
+      [client.id],
+    ),
+    db.query<Page>(
+      `select p.id, p.url, p.caption, c.handle, exists(select 1 from research_notes n where n.post_id = p.id) as studied
+       from competitor_posts p join competitors c on c.id = p.competitor_id
+       where p.client_id=$1 and p.kind = 'page' order by c.handle, length(p.url), p.url limit 60`,
       [client.id],
     ),
   ]);
@@ -64,15 +71,16 @@ export default async function Research({ searchParams }: { searchParams: Promise
             {comps.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-3 py-2">
                 <span className="font-semibold capitalize">{c.network}</span>
-                <span>@{c.handle}</span>
+                <span>{c.network === "website" ? c.handle : `@${c.handle}`}</span>
                 {c.name && <span className="text-[var(--muted)]">{c.name}</span>}
                 <span className="text-xs text-[var(--muted)]">
-                  {c.followers ? `${fmt(c.followers)} followers` : "followers unknown"} · {c.fetched_at ? `researched ${c.fetched_at.slice(0, 10)}` : "not researched yet"}
+                  {c.network === "website" ? "" : `${c.followers ? `${fmt(c.followers)} followers` : "followers unknown"} · `}
+                  {c.fetched_at ? `researched ${c.fetched_at.slice(0, 10)}` : "not researched yet"}
                 </span>
                 {canEdit && (
                   <form action={removeCompetitor} className="ml-auto">
                     <input type="hidden" name="id" value={c.id} />
-                    <button className="text-xs font-semibold text-red-700 underline" aria-label={`Remove @${c.handle}`}>Remove</button>
+                    <button className="text-xs font-semibold text-red-700 underline" aria-label={`Remove ${c.network === "website" ? c.handle : `@${c.handle}`}`}>Remove</button>
                   </form>
                 )}
               </li>
@@ -83,7 +91,7 @@ export default async function Research({ searchParams }: { searchParams: Promise
           <div className="space-y-4">
             <AddCompetitorForm />
             <RunButton />
-            <p className="text-xs text-[var(--muted)]">Reads each competitor&apos;s public posts from the last 60 days through Apify. It costs a few cents per competitor.</p>
+            <p className="text-xs text-[var(--muted)]">Reads each competitor&apos;s public posts from the last 60 days, or up to 12 pages of a website, through Apify. It costs a few cents per competitor.</p>
           </div>
         )}
         {!canEdit && comps.length === 0 && <p className="text-sm text-[var(--muted)]">No competitors added yet.</p>}
@@ -144,6 +152,40 @@ export default async function Research({ searchParams }: { searchParams: Promise
         )}
       </section>
 
+      {pages.length > 0 && (
+        <section className="mb-6" aria-labelledby="pages-h">
+          <h2 id="pages-h" className="mb-3 display text-xl font-semibold">Competitor website pages</h2>
+          <ul className="space-y-3">
+            {pages.map((p) => {
+              const [title, ...rest] = p.caption.split("\n");
+              return (
+                <li key={p.id} className="card p-4">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full bg-[var(--tile-4)] px-2 py-0.5 font-semibold">Website</span>
+                    <span className="font-semibold">{p.handle}</span>
+                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="ml-auto font-semibold text-[var(--accent)] underline">Open page</a>
+                  </div>
+                  <h3 className="mt-2 text-sm font-bold">{title}</h3>
+                  <p className="mt-1 line-clamp-3 text-sm text-[var(--muted)]">{rest.join(" ")}</p>
+                  {canEdit && (
+                    <div className="mt-3">
+                      {p.studied ? (
+                        <span className="text-xs font-semibold text-green-800">In the research library</span>
+                      ) : (
+                        <form action={studyPost}>
+                          <input type="hidden" name="id" value={p.id} />
+                          <button className="btn-quiet !py-1 !text-xs">Study and save</button>
+                        </form>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="lib-h">
         <h2 id="lib-h" className="mb-3 display text-xl font-semibold">Research library</h2>
         {notes.length === 0 ? (
@@ -155,7 +197,7 @@ export default async function Research({ searchParams }: { searchParams: Promise
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   {n.network && <span className="rounded-full bg-[var(--tile-1)] px-2 py-0.5 font-semibold capitalize">{n.network}</span>}
                   <span className="rounded-full bg-[var(--tile-4)] px-2 py-0.5 font-semibold">{n.format}</span>
-                  {n.handle && <span className="font-semibold">@{n.handle}</span>}
+                  {n.handle && <span className="font-semibold">{n.network === "website" ? n.handle : `@${n.handle}`}</span>}
                   <span className={`ml-auto rounded-full px-2 py-0.5 font-semibold ${n.we_do_it === "no" ? "bg-[var(--tile-1)]" : "bg-[var(--tile-2)]"}`}>{WE[n.we_do_it]}</span>
                 </div>
                 <h3 className="mt-2 font-bold">{n.topic}</h3>

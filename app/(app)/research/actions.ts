@@ -16,16 +16,25 @@ const handle = z
   .transform((v) => v.replace(/^https?:\/\/(www\.)?(instagram|tiktok)\.com\/@?/i, "").replace(/^@/, "").replace(/[/?#].*$/, ""))
   .refine((v) => /^[A-Za-z0-9._]{1,60}$/.test(v));
 
+// "https://www.Example.com/about", "www.example.com" or "example.com" all become "example.com".
+const site = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/[/?#].*$/, "").toLowerCase())
+  .refine((v) => v.length <= 100 && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v));
+
 export async function addCompetitor(_p: ResState, fd: FormData): Promise<ResState> {
   const { user, client } = await requireWriter();
+  const net = z.enum(RESEARCH_NETWORKS).safeParse(fd.get("network"));
   const f = z
-    .object({ network: z.enum(RESEARCH_NETWORKS), handle, name: z.string().trim().max(80) })
+    .object({ handle: net.data === "website" ? site : handle, name: z.string().trim().max(80) })
     .safeParse(Object.fromEntries(fd));
-  if (!f.success) return { error: "Pick a network and enter a handle like @example" };
+  if (!net.success || !f.success) return { error: net.data === "website" ? "Enter a website like example.com" : "Pick a network and enter a handle like @example" };
+  const f2 = { data: { network: net.data, handle: f.data.handle, name: f.data.name } };
   await db.query(
     `insert into competitors (client_id, network, handle, name, created_by) values ($1,$2,lower($3),$4,$5)
      on conflict (client_id, network, handle) do update set name = excluded.name`,
-    [client.id, f.data.network, f.data.handle, f.data.name, user.email],
+    [client.id, f2.data.network, f2.data.handle, f2.data.name, user.email],
   );
   revalidatePath("/research");
   return { ok: true, note: "Added" };
@@ -63,7 +72,7 @@ export async function runResearch(_prev?: ResState): Promise<ResState> {
       }
       posts += got.posts.length;
     } catch (e) {
-      errors.push(`${c.network} @${c.handle}: ${(e as Error).message}`);
+      errors.push(`${c.network} ${c.network === "website" ? c.handle : `@${c.handle}`}: ${(e as Error).message}`);
     }
   }
   revalidatePath("/research");
@@ -108,10 +117,14 @@ export async function studyPost(fd: FormData) {
     '"why_it_works": "one or two sentences tied to the numbers", "we_do_it": "yes if the client already posts this kind of thing, partly, or no", ' +
     '"our_take": "how the client could make its own version in its own voice. Never a copy."}';
   const prompt = [
-    `Competitor: @${p.handle} on ${p.network}${p.followers ? `, ${p.followers} followers` : ""}`,
-    `Post: ${p.kind}, published ${p.published_at ? new Date(p.published_at).toISOString().slice(0, 10) : "unknown"}`,
-    `Numbers: views ${p.views ?? "n/a"}, likes ${p.likes ?? "n/a"}, comments ${p.comments ?? "n/a"}, shares ${p.shares ?? "n/a"}, saves ${p.saves ?? "n/a"}`,
-    `Caption: ${String(p.caption).slice(0, 1200) || "(none)"}`,
+    p.kind === "page"
+      ? `Competitor website: ${p.handle}. This is one of its web pages, not a social post: there are no numbers. Read format as the type of page (home, service, pricing, blog...), hook as its headline or positioning, and why_it_works as what the page does well to win customers (message, offer, proof, call to action).`
+      : `Competitor: @${p.handle} on ${p.network}${p.followers ? `, ${p.followers} followers` : ""}`,
+    p.kind === "page"
+      ? `Page address: ${p.url}`
+      : `Post: ${p.kind}, published ${p.published_at ? new Date(p.published_at).toISOString().slice(0, 10) : "unknown"}`,
+    p.kind !== "page" && `Numbers: views ${p.views ?? "n/a"}, likes ${p.likes ?? "n/a"}, comments ${p.comments ?? "n/a"}, shares ${p.shares ?? "n/a"}, saves ${p.saves ?? "n/a"}`,
+    `${p.kind === "page" ? "Page text" : "Caption"}: ${String(p.caption).slice(0, 1500) || "(none)"}`,
     `\nClient: ${client.name}. ${client.industry ?? ""} ${client.services ?? ""}`,
     bp[0] && `Client voice: ${bp[0].voice} Tone: ${bp[0].tone} Audience: ${bp[0].audience}`,
     own.length && `Client's recent posts:\n${own.map((o) => `- ${o.c}`).join("\n")}`,
