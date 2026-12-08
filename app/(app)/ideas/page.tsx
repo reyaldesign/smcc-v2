@@ -50,6 +50,7 @@ export default async function Ideas() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       {i.network && <span className="rounded-full bg-[var(--tile-1)] px-2 py-0.5 text-xs font-semibold capitalize">{i.network}</span>}
                       {i.source === "ai" && <span className="rounded-full bg-[var(--tile-4)] px-2 py-0.5 text-xs font-semibold">AI</span>}
+                      {i.source === "research" && <span className="rounded-full bg-[var(--tile-4)] px-2 py-0.5 text-xs font-semibold">Research</span>}
                     </div>
                     <h3 className="mt-1.5 text-sm font-bold">{i.title}</h3>
                     {i.notes && <p className="mt-1 whitespace-pre-line text-xs text-[var(--muted)]">{i.notes}</p>}

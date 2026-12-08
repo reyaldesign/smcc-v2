@@ -85,6 +85,10 @@ export async function generateIdeas(_p: IdeaState, fd: FormData): Promise<IdeaSt
     ),
     db.query("select title from ideas where client_id=$1 order by id desc limit 30", [client.id]),
   ]);
+  const { rows: research } = await db.query(
+    "select format, topic, hook, our_take from research_notes where client_id=$1 and we_do_it <> 'yes' order by id desc limit 10",
+    [client.id],
+  );
   const p = bp[0];
   if (!p) return { error: "Fill in the Brand profile first, so the ideas follow the brand" };
 
@@ -109,6 +113,7 @@ export async function generateIdeas(_p: IdeaState, fd: FormData): Promise<IdeaSt
     `\nBrand profile:\n${brand}`,
     top.length && `\nTheir best recent posts (patterns that work, do not reuse these hooks or topics):\n${top.map((t) => `- [${t.network}] ${t.caption}`).join("\n")}`,
     recent.length && `\nIdeas already on the board (do not repeat):\n${recent.map((r) => `- ${r.title}`).join("\n")}`,
+    research.length && `\nResearch on what competitors do that this client does not do yet (adapt in the client's own voice and angle, never copy):\n${research.map((r) => `- ${r.format}: ${r.topic}. Hook: ${r.hook}. Our take: ${r.our_take}`).join("\n")}`,
     f.data.focus && `\nFocus for this batch: ${f.data.focus}`,
     f.data.network && `Platform: ${f.data.network} only`,
     `\nWrite ${f.data.count} ideas.`,

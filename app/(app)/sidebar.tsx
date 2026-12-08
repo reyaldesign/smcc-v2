@@ -23,7 +23,7 @@ const GROUPS: Group[] = [
     items: [
       { label: "Content Planner", icon: "M5 4h5v16H5zM14 4h5v9h-5z", soon: true },
       { href: "/ideas", label: "Ideas", sub: true },
-      { label: "Research", soon: true, sub: true },
+      { href: "/research", label: "Research", sub: true },
       { label: "Develop", soon: true, sub: true },
       { label: "Film", soon: true, sub: true },
       { href: "/calendar", label: "Calendar", sub: true },
