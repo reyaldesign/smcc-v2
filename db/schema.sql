@@ -175,3 +175,5 @@ create table if not exists research_notes (
   created_at       timestamptz not null default now()
 );
 create index if not exists notes_client on research_notes (client_id, created_at desc);
+alter table competitor_posts add column if not exists image_data bytea;
+alter table competitor_posts add column if not exists image_type text;

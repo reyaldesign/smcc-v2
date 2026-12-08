@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ask } from "@/lib/ai";
 import { fetchCompetitor, RESEARCH_NETWORKS } from "@/lib/apify";
 import { requireWriter } from "@/lib/access";
+import { fetchThumb } from "@/lib/thumb";
 import { db } from "@/lib/db";
 
 export type ResState = { ok?: boolean; error?: string; note?: string };
@@ -71,6 +72,20 @@ export async function runResearch(_prev?: ResState): Promise<ResState> {
         );
       }
       posts += got.posts.length;
+
+      // Keep our own copy of the pictures now, while the scraper's links still work. Five at a time.
+      const { rows: need } = await db.query(
+        "select id, image from competitor_posts where client_id=$1 and competitor_id=$2 and image is not null and image_data is null order by published_at desc nulls last limit 30",
+        [client.id, c.id],
+      );
+      for (let i = 0; i < need.length; i += 5) {
+        await Promise.all(
+          need.slice(i, i + 5).map(async (r) => {
+            const t = await fetchThumb(r.image);
+            if (t) await db.query("update competitor_posts set image_data=$1, image_type=$2 where id=$3 and client_id=$4", [t.data, t.type, r.id, client.id]);
+          }),
+        );
+      }
     } catch (e) {
       errors.push(`${c.network} ${c.network === "website" ? c.handle : `@${c.handle}`}: ${(e as Error).message}`);
     }

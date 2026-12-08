@@ -8,12 +8,12 @@ import { AddCompetitorForm, RunButton } from "./forms";
 type Comp = { id: number; network: string; handle: string; name: string; followers: number | null; fetched_at: string | null };
 type Post = {
   id: number; network: string; kind: string; url: string; caption: string; views: number | null; likes: number | null;
-  comments: number | null; shares: number | null; published_at: string | null; handle: string; eng: number | null; studied: boolean;
+  comments: number | null; shares: number | null; published_at: string | null; handle: string; eng: number | null; studied: boolean; has_image: boolean;
 };
 type Page = { id: number; url: string; caption: string; handle: string; studied: boolean };
 type Note = {
   id: number; network: string | null; post_url: string | null; format: string; topic: string; hook: string; why_it_works: string;
-  we_do_it: string; our_take: string; handle: string | null;
+  we_do_it: string; our_take: string; handle: string | null; image_id: number | null;
 };
 
 // Whitelist: the sort comes from the address bar and goes into the query.
@@ -38,14 +38,14 @@ export default async function Research({ searchParams }: { searchParams: Promise
     db.query<Post>(
       `select p.id, p.network, p.kind, p.url, p.caption, p.views, p.likes, p.comments, p.shares, p.published_at::text, c.handle,
          case when c.followers > 0 then (coalesce(p.likes,0) + 3*coalesce(p.comments,0) + 5*coalesce(p.shares,0))::float / c.followers * 1000 end as eng,
-         exists(select 1 from research_notes n where n.post_id = p.id) as studied
+         exists(select 1 from research_notes n where n.post_id = p.id) as studied, (p.image_data is not null) as has_image
        from competitor_posts p join competitors c on c.id = p.competitor_id
        where p.client_id=$1 and p.published_at > now() - interval '60 days'
        order by ${SORTS[sort].sql} desc nulls last, p.id limit 10`,
       [client.id],
     ),
     db.query<Note>(
-      `select n.id, n.network, n.post_url, n.format, n.topic, n.hook, n.why_it_works, n.we_do_it, n.our_take, c.handle
+      `select n.id, n.network, n.post_url, n.format, n.topic, n.hook, n.why_it_works, n.we_do_it, n.our_take, c.handle, (select cp.id from competitor_posts cp where cp.id = n.post_id and cp.image_data is not null) as image_id
        from research_notes n left join competitors c on c.id = n.competitor_id where n.client_id=$1 order by n.id desc limit 50`,
       [client.id],
     ),
@@ -127,6 +127,10 @@ export default async function Research({ searchParams }: { searchParams: Promise
                   <span className="text-[var(--muted)]">{ago(p.published_at)}</span>
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="ml-auto font-semibold text-[var(--accent)] underline">Open post</a>
                 </div>
+                {p.has_image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/research/image/${p.id}`} alt="" loading="lazy" className="mt-2 h-40 w-40 rounded-lg border border-[var(--line)] object-cover" />
+                )}
                 <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm">{p.caption || "(no caption)"}</p>
                 <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs">
                   {[["Views", p.views], ["Likes", p.likes], ["Comments", p.comments], ["Shares", p.shares]].map(([l, v]) => (
@@ -201,6 +205,10 @@ export default async function Research({ searchParams }: { searchParams: Promise
                   <span className={`ml-auto rounded-full px-2 py-0.5 font-semibold ${n.we_do_it === "no" ? "bg-[var(--tile-1)]" : "bg-[var(--tile-2)]"}`}>{WE[n.we_do_it]}</span>
                 </div>
                 <h3 className="mt-2 font-bold">{n.topic}</h3>
+                {n.image_id && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/research/image/${n.image_id}`} alt="" loading="lazy" className="mt-2 h-28 w-28 rounded-lg border border-[var(--line)] object-cover" />
+                )}
                 <p className="mt-1"><span className="font-semibold">Hook:</span> {n.hook}</p>
                 <p className="mt-1 text-[var(--muted)]"><span className="font-semibold text-[var(--ink)]">Why it works:</span> {n.why_it_works}</p>
                 <p className="mt-1"><span className="font-semibold">Our take:</span> {n.our_take}</p>
