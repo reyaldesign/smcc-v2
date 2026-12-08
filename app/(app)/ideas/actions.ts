@@ -12,12 +12,26 @@ export type IdeaState = { ok?: boolean; error?: string; note?: string };
 const NETWORKS = ["facebook", "instagram", "tiktok", "youtube", "linkedin", "pinterest", "googlebusiness"];
 const network = z.string().transform((v) => (NETWORKS.includes(v) ? v : null));
 
-// Words the brand profile says to avoid, found in the text. Whole-word, case-insensitive.
-function brandFlags(text: string, avoid: string[]) {
-  const t = text.toLowerCase();
-  return avoid
-    .filter((w) => w && new RegExp(`(^|\\W)${w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\W|$)`).test(t))
+// Plain text for comparing: lower case, no punctuation.
+const plain = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+
+// Brand check on one idea: avoided words, em dashes, the "X is not Y. Z" construction, and hooks the client already posted.
+function brandFlags(text: string, avoid: string[], posted: string[] = []) {
+  const p = plain(text);
+  const flags = avoid
+    .filter((w) => w && ` ${p} `.includes(` ${plain(w)} `))
     .map((w) => `Uses "${w}", which the brand profile says to avoid`);
+  if (text.includes(String.fromCharCode(8212))) flags.push("Has an em dash");
+  if (/\b(is not|isn't|are not|aren't)\b[^.?!]{1,80}[.,]\s*(it's|it is|its|but|[A-Z])/.test(text)) flags.push("Looks like a not-this-but-that line. Say the point plainly");
+  const dup = posted.find((c) => p.includes(c));
+  if (dup) flags.push(`Reuses a hook already posted: "${dup}"`);
+  return flags;
+}
+
+// First words of every caption this client already posted, to catch ideas that repeat them.
+async function postedHooks(clientId: number): Promise<string[]> {
+  const { rows } = await db.query("select caption from posts where client_id=$1 and caption <> '' limit 500", [clientId]);
+  return [...new Set(rows.map((r) => plain(String(r.caption)).slice(0, 45).trim()).filter((c) => c.length >= 25))];
 }
 
 async function avoidWords(clientId: number): Promise<string[]> {
@@ -29,7 +43,7 @@ export async function addIdea(_p: IdeaState, fd: FormData): Promise<IdeaState> {
   const { user, client } = await requireWriter();
   const f = z.object({ title: z.string().trim().min(3).max(140), notes: z.string().trim().max(1000), network }).safeParse(Object.fromEntries(fd));
   if (!f.success) return { error: "Give the idea a title of at least 3 characters" };
-  const flags = brandFlags(`${f.data.title} ${f.data.notes}`, await avoidWords(client.id));
+  const flags = brandFlags(`${f.data.title} ${f.data.notes}`, await avoidWords(client.id), await postedHooks(client.id));
   await db.query("insert into ideas (client_id, title, notes, network, flags, created_by) values ($1,$2,$3,$4,$5,$6)", [
     client.id, f.data.title, f.data.notes, f.data.network, flags, user.email,
   ]);
@@ -82,7 +96,9 @@ export async function generateIdeas(_p: IdeaState, fd: FormData): Promise<IdeaSt
 
   const system =
     "You are a social media strategist for one client at a design and marketing studio. Write post ideas that fit the client's brand profile and never use its avoided words. " +
-    "Use only the facts given. Do not invent statistics, offers, prices, dates or testimonials. " +
+    "Use only the facts given. Do not invent statistics, offers, prices, dates, testimonials or numbers, even in jokes. "
+    + "Never say a thing is not X and then what it is (no \"X is not Y. It is Z\" lines). "
+    + "The best posts are examples of what works: copy the pattern, never their hooks, topics or wording. Every idea must be new. " +
     'Reply with only a JSON array of objects: [{"title": "...", "notes": "angle, format and a one-line hook", "network": "facebook|instagram|tiktok|youtube|linkedin|pinterest|googlebusiness"}]. ' +
     "Plain language, no em dashes.";
   const prompt = [
@@ -91,7 +107,7 @@ export async function generateIdeas(_p: IdeaState, fd: FormData): Promise<IdeaSt
     client.services && `What they sell: ${client.services}`,
     `Networks they use: ${client.networks.join(", ") || "not set"}`,
     `\nBrand profile:\n${brand}`,
-    top.length && `\nTheir best recent posts (for what already works):\n${top.map((t) => `- [${t.network}] ${t.caption}`).join("\n")}`,
+    top.length && `\nTheir best recent posts (patterns that work, do not reuse these hooks or topics):\n${top.map((t) => `- [${t.network}] ${t.caption}`).join("\n")}`,
     recent.length && `\nIdeas already on the board (do not repeat):\n${recent.map((r) => `- ${r.title}`).join("\n")}`,
     f.data.focus && `\nFocus for this batch: ${f.data.focus}`,
     f.data.network && `Platform: ${f.data.network} only`,
@@ -107,11 +123,12 @@ export async function generateIdeas(_p: IdeaState, fd: FormData): Promise<IdeaSt
   }
 
   const avoid: string[] = p.words_avoid ?? [];
+  const posted = await postedHooks(client.id);
   const batch = ideas.slice(0, f.data.count);
   for (const i of batch) {
     const net = f.data.network ?? (NETWORKS.includes(i.network ?? "") ? i.network! : null);
     await db.query("insert into ideas (client_id, title, notes, network, source, flags, created_by) values ($1,$2,$3,$4,'ai',$5,$6)", [
-      client.id, i.title, i.notes, net, brandFlags(`${i.title} ${i.notes}`, avoid), user.email,
+      client.id, i.title, i.notes, net, brandFlags(`${i.title} ${i.notes}`, avoid, posted), user.email,
     ]);
   }
   revalidatePath("/ideas");
