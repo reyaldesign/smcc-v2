@@ -84,7 +84,7 @@ export function Sidebar({
       <nav aria-label="Main" className="mt-6 flex-1 space-y-5">
         {useItems(admin).map((g) => (
           <div key={g.title}>
-            <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/60">{g.title}</div>
+            <div className="mb-1.5 px-3 text-[14px] font-semibold uppercase tracking-wider text-white/60">{g.title}</div>
             <ul className="space-y-0.5">
               {g.items.map((i) => (
                 <li key={i.label}>
@@ -103,7 +103,7 @@ export function Sidebar({
                     <span aria-disabled="true" className={`flex items-center gap-3 rounded-xl px-3 py-1.5 text-sm text-white/60 ${i.sub ? "ml-8 py-1" : "font-semibold"}`}>
                       {i.icon && <Ico d={i.icon} />}
                       {i.label}
-                      <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-white/70">Soon</span>
+                      <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[14px] font-semibold text-white/70">Soon</span>
                     </span>
                   )}
                 </li>

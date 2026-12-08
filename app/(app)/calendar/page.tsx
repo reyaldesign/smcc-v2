@@ -45,9 +45,9 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
     const k = day(d);
     return (
       <>
-        {hol[k] && <div className="mt-1 rounded-md bg-[var(--tile-1)] px-1.5 py-0.5 text-[11px] font-semibold leading-tight">{hol[k]}</div>}
+        {hol[k] && <div className="mt-1 rounded-md bg-[var(--tile-1)] px-1.5 py-0.5 text-[14px] font-semibold leading-tight">{hol[k]}</div>}
         {items.filter((i) => i.day === k).map((i) => (
-          <div key={i.id} className="mt-1 rounded-md border border-[var(--line)] bg-white px-1.5 py-1 text-[11px] leading-tight">
+          <div key={i.id} className="mt-1 rounded-md border border-[var(--line)] bg-white px-1.5 py-1 text-[14px] leading-tight">
             <span className="font-semibold">{i.title}</span>
             {i.network && <span className="ml-1 capitalize text-[var(--muted)]">{i.network}</span>}
             {canEdit && (
@@ -58,7 +58,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
             )}
           </div>
         ))}
-        {!!pubBy.get(k) && <div className="mt-1 text-[11px] text-[var(--muted)]">{pubBy.get(k)} published</div>}
+        {!!pubBy.get(k) && <div className="mt-1 text-[14px] text-[var(--muted)]">{pubBy.get(k)} published</div>}
       </>
     );
   };

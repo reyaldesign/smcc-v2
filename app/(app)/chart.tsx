@@ -185,7 +185,7 @@ export function Donut({ items, label }: { items: { label: string; value: number;
         {active && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
             <b className="text-base tabular-nums text-zinc-900">{exact(active.value)}</b>
-            <span className="text-[11px] capitalize text-zinc-600">{active.label}</span>
+            <span className="text-[14px] capitalize text-zinc-600">{active.label}</span>
           </div>
         )}
       </div>

@@ -103,7 +103,7 @@ export default function Switcher({
             >
               <Logo a={a} size={40} />
               <span className="min-w-0 flex-1">
-                <span className="block line-clamp-2 text-[13px] font-semibold leading-tight">{a.name}</span>
+                <span className="block line-clamp-2 text-[14px] font-semibold leading-tight">{a.name}</span>
                 <span className="mt-1 flex gap-1 text-zinc-800">
                   {a.networks.map((n) => (
                     <NetIcon key={n} network={n} className="h-[18px] w-[18px]" />
