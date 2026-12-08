@@ -118,7 +118,12 @@ export default async function Research({ searchParams }: { searchParams: Promise
         ) : (
           <ol className="space-y-3">
             {top.map((p, i) => (
-              <li key={p.id} className="card p-4">
+              <li key={p.id} className="card flex gap-4 p-4">
+                {p.has_image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/research/image/${p.id}`} alt="" loading="lazy" className="h-28 w-28 shrink-0 sm:h-36 sm:w-36 rounded-lg border border-[var(--line)] object-cover" />
+                )}
+                <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-extrabold">#{i + 1}</span>
                   <span className="rounded-full bg-[var(--tile-1)] px-2 py-0.5 font-semibold capitalize">{p.network}</span>
@@ -127,10 +132,6 @@ export default async function Research({ searchParams }: { searchParams: Promise
                   <span className="text-[var(--muted)]">{ago(p.published_at)}</span>
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="ml-auto font-semibold text-[var(--accent)] underline">Open post</a>
                 </div>
-                {p.has_image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/research/image/${p.id}`} alt="" loading="lazy" className="mt-2 h-40 w-40 rounded-lg border border-[var(--line)] object-cover" />
-                )}
                 <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm">{p.caption || "(no caption)"}</p>
                 <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs">
                   {[["Views", p.views], ["Likes", p.likes], ["Comments", p.comments], ["Shares", p.shares]].map(([l, v]) => (
@@ -150,6 +151,7 @@ export default async function Research({ searchParams }: { searchParams: Promise
                     )}
                   </div>
                 )}
+                </div>
               </li>
             ))}
           </ol>
@@ -197,7 +199,12 @@ export default async function Research({ searchParams }: { searchParams: Promise
         ) : (
           <ul className="grid gap-3 lg:grid-cols-2">
             {notes.map((n) => (
-              <li key={n.id} className="card p-4 text-sm">
+              <li key={n.id} className="card flex gap-4 p-4 text-sm">
+                {n.image_id && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/research/image/${n.image_id}`} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded-lg border border-[var(--line)] object-cover" />
+                )}
+                <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   {n.network && <span className="rounded-full bg-[var(--tile-1)] px-2 py-0.5 font-semibold capitalize">{n.network}</span>}
                   <span className="rounded-full bg-[var(--tile-4)] px-2 py-0.5 font-semibold">{n.format}</span>
@@ -205,10 +212,6 @@ export default async function Research({ searchParams }: { searchParams: Promise
                   <span className={`ml-auto rounded-full px-2 py-0.5 font-semibold ${n.we_do_it === "no" ? "bg-[var(--tile-1)]" : "bg-[var(--tile-2)]"}`}>{WE[n.we_do_it]}</span>
                 </div>
                 <h3 className="mt-2 font-bold">{n.topic}</h3>
-                {n.image_id && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/research/image/${n.image_id}`} alt="" loading="lazy" className="mt-2 h-28 w-28 rounded-lg border border-[var(--line)] object-cover" />
-                )}
                 <p className="mt-1"><span className="font-semibold">Hook:</span> {n.hook}</p>
                 <p className="mt-1 text-[var(--muted)]"><span className="font-semibold text-[var(--ink)]">Why it works:</span> {n.why_it_works}</p>
                 <p className="mt-1"><span className="font-semibold">Our take:</span> {n.our_take}</p>
@@ -226,6 +229,7 @@ export default async function Research({ searchParams }: { searchParams: Promise
                       </form>
                     </>
                   )}
+                </div>
                 </div>
               </li>
             ))}
