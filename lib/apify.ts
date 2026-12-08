@@ -3,7 +3,8 @@ import "server-only";
 // Live competitor posts from Apify (public pages). One call per competitor, results come back in the same request.
 export type CompetitorPost = {
   url: string;
-  kind: "reel" | "video" | "carousel" | "image" | "page";
+  kind: "reel" | "video" | "carousel" | "image" | "photo" | "page";
+  ext?: string; // the network's own post id, when it gives one
   published_at: string | null;
   caption: string;
   image: string | null;
@@ -91,7 +92,7 @@ export function fromWebsite(items: Row[]): CompetitorPost[] {
     });
 }
 
-async function run(actor: string, input: object): Promise<Row[]> {
+export async function run(actor: string, input: object): Promise<Row[]> {
   const token = process.env.APIFY_TOKEN;
   if (!token) throw new Error("APIFY_TOKEN is not set on the server");
   const res = await fetch(`https://api.apify.com/v2/acts/${actor}/run-sync-get-dataset-items?timeout=240`, {
@@ -128,6 +129,61 @@ export async function fetchCompetitor(network: string, handle: string): Promise<
       startUrls: [{ url: `https://${handle}` }], maxCrawlPages: SITE_PAGES, maxCrawlDepth: 1, crawlerType: "cheerio", maxResults: SITE_PAGES,
     });
     return { followers: null, posts: fromWebsite(items) };
+  }
+  throw new Error(`${network} is not supported yet`);
+}
+
+export function fromFacebook(items: Row[]): CompetitorPost[] {
+  return items
+    .filter((i) => typeof i.url === "string")
+    .map((i) => {
+      const media = (Array.isArray(i.media) ? i.media : []) as Row[];
+      const first = media[0] ?? {};
+      const url = i.url as string;
+      const video = first.__typename === "Video" || url.includes("/reel/") || url.includes("/videos/");
+      return {
+        url,
+        ext: s(i.postId) || undefined,
+        kind: url.includes("/reel/") ? "reel" : video ? "video" : "photo",
+        published_at: s(i.time) || null,
+        caption: s(i.text),
+        image: s(first.thumbnail) || null,
+        views: n(i.viewsCount),
+        likes: n(i.likes),
+        comments: n(i.comments),
+        shares: n(i.shares),
+        saves: null,
+        duration: null,
+      };
+    });
+}
+
+// Our own managed accounts: recent posts and the follower count, from public pages.
+const OWN_DAYS = 30;
+const OWN_LIMIT = 20;
+export async function fetchOwn(network: string, handle: string): Promise<Fetched> {
+  if (network === "instagram") {
+    const url = `https://www.instagram.com/${handle}/`;
+    const [posts, details] = await Promise.all([
+      run("apify~instagram-scraper", { directUrls: [url], resultsType: "posts", resultsLimit: OWN_LIMIT, onlyPostsNewerThan: `${OWN_DAYS} days` }),
+      run("apify~instagram-scraper", { directUrls: [url], resultsType: "details", resultsLimit: 1 }),
+    ]);
+    return { followers: n(details[0]?.followersCount), posts: fromInstagram(posts) };
+  }
+  if (network === "tiktok") {
+    const items = await run("clockworks~tiktok-scraper", {
+      profiles: [handle], resultsPerPage: OWN_LIMIT, profileSorting: "latest", profileScrapeSections: ["videos"], oldestPostDateUnified: String(OWN_DAYS),
+    });
+    return { followers: n((items[0]?.authorMeta as Row | undefined)?.fans), posts: fromTikTok(items) };
+  }
+  if (network === "facebook") {
+    // The handle is the page id Metricool already knows.
+    const url = `https://www.facebook.com/${handle}`;
+    const [posts, page] = await Promise.all([
+      run("apify~facebook-posts-scraper", { startUrls: [{ url }], resultsLimit: OWN_LIMIT }),
+      run("apify~facebook-pages-scraper", { startUrls: [{ url }] }),
+    ]);
+    return { followers: n(page[0]?.followers), posts: fromFacebook(posts) };
   }
   throw new Error(`${network} is not supported yet`);
 }

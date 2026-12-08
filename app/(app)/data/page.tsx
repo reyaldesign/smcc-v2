@@ -1,14 +1,16 @@
 import { requireClient } from "@/lib/access";
 import { db } from "@/lib/db";
 import { CsvForm } from "./forms";
+import { syncAllClients, syncThisClient } from "./sync";
 
 export default async function Data() {
   const { user, client } = await requireClient();
   const id = client.id;
-  const [daily, posts, imports] = await Promise.all([
+  const [daily, posts, imports, runs] = await Promise.all([
     db.query("select network, min(day)::text as from, max(day)::text as to, count(*)::int as n from daily_metrics where client_id=$1 group by network order by network", [id]),
     db.query("select network, to_char(min(published_at),'YYYY-MM-DD') as from, to_char(max(published_at),'YYYY-MM-DD') as to, count(*)::int as n from posts where client_id=$1 group by network order by network", [id]),
     db.query("select kind, filename, rows, created_by, to_char(created_at,'YYYY-MM-DD HH24:MI') as at from imports where client_id=$1 order by id desc limit 10", [id]),
+    db.query("select distinct on (network) network, ok, posts, message, to_char(ran_at at time zone 'America/New_York','YYYY-MM-DD HH24:MI') as at from sync_runs where client_id=$1 order by network, id desc", [id]),
   ]);
   const canEdit = user.role !== "viewer";
 
@@ -42,6 +44,28 @@ export default async function Data() {
       <p className="mb-5 mt-1 text-sm text-[var(--muted)]">
         Performance data feeds the analysis and recommendations. Until Metricool is connected by API, import an export here. Importing the same rows again updates them instead of duplicating.
       </p>
+
+      <section className="card mb-5 p-5">
+        <h2 className="display text-base font-semibold">Automatic updates (Apify)</h2>
+        <p className="mb-3 mt-1 text-sm text-[var(--muted)]">
+          Every morning after 6 AM Eastern the app reads each client&apos;s public Instagram, Facebook and TikTok pages and updates posts, likes, comments, shares, views and follower counts. Reach and saves are not public, so those still come from Metricool exports.
+        </p>
+        {runs.rows.length > 0 && (
+          <ul className="mb-3 space-y-1 text-sm">
+            {runs.rows.map((r) => (
+              <li key={r.network} className={r.ok ? "text-[var(--muted)]" : "text-red-800"}>
+                <span className="font-semibold capitalize">{r.network}</span> · {r.at} · {r.ok ? `${r.posts} posts read` : `failed: ${r.message}`}
+              </li>
+            ))}
+          </ul>
+        )}
+        {canEdit && (
+          <div className="flex flex-wrap gap-3">
+            <form action={syncThisClient}><button className="btn">Update {client.name} now</button></form>
+            {user.role === "admin" && <form action={syncAllClients}><button className="btn-quiet">Update all clients now</button></form>}
+          </div>
+        )}
+      </section>
 
       <div className="mb-5 grid gap-4 lg:grid-cols-2">
         {table("Daily stats stored", daily.rows as never, "Values")}
