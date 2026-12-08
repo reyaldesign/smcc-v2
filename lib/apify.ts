@@ -118,7 +118,7 @@ export async function fetchCompetitor(network: string, handle: string): Promise<
   }
   if (network === "tiktok") {
     const items = await run("clockworks~tiktok-scraper", {
-      profiles: [handle], resultsPerPage: PER_COMPETITOR, profileSorting: "latest", profileScrapeSections: ["videos"], oldestPostDateUnified: String(DAYS),
+      profiles: [handle], resultsPerPage: PER_COMPETITOR, profileSorting: "latest", profileScrapeSections: ["videos"], oldestPostDateUnified: `${DAYS} days`,
     });
     const fans = (items[0]?.authorMeta as Row | undefined)?.fans;
     return { followers: n(fans), posts: fromTikTok(items) };
@@ -172,7 +172,7 @@ export async function fetchOwn(network: string, handle: string): Promise<Fetched
   }
   if (network === "tiktok") {
     const items = await run("clockworks~tiktok-scraper", {
-      profiles: [handle], resultsPerPage: OWN_LIMIT, profileSorting: "latest", profileScrapeSections: ["videos"], oldestPostDateUnified: String(OWN_DAYS),
+      profiles: [handle], resultsPerPage: OWN_LIMIT, profileSorting: "latest", profileScrapeSections: ["videos"], oldestPostDateUnified: `${OWN_DAYS} days`,
     });
     return { followers: n((items[0]?.authorMeta as Row | undefined)?.fans), posts: fromTikTok(items) };
   }
