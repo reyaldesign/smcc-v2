@@ -52,8 +52,19 @@ export default async function Ideas() {
                       {i.source === "ai" && <span className="rounded-full bg-[var(--tile-4)] px-2 py-0.5 text-xs font-semibold">AI</span>}
                       {i.source === "research" && <span className="rounded-full bg-[var(--tile-4)] px-2 py-0.5 text-xs font-semibold">Research</span>}
                     </div>
-                    <h3 className="mt-1.5 text-sm font-bold">{i.title}</h3>
-                    {i.notes && <p className="mt-1 whitespace-pre-line text-xs text-[var(--muted)]">{i.notes}</p>}
+                    <h3 className="mt-2 text-[15px] font-bold leading-snug [overflow-wrap:anywhere]">{i.title}</h3>
+                    {i.notes &&
+                      (i.notes.length > 140 ? (
+                        <details className="group mt-1.5">
+                          <summary className="cursor-pointer list-none">
+                            <p className="line-clamp-3 whitespace-pre-line text-sm text-[var(--muted)] [overflow-wrap:anywhere] group-open:line-clamp-none">{i.notes}</p>
+                            <span className="mt-1 inline-block text-sm font-semibold text-[var(--accent)] group-open:hidden">Read more</span>
+                            <span className="mt-1 hidden text-sm font-semibold text-[var(--accent)] group-open:inline-block">Show less</span>
+                          </summary>
+                        </details>
+                      ) : (
+                        <p className="mt-1.5 whitespace-pre-line text-sm text-[var(--muted)] [overflow-wrap:anywhere]">{i.notes}</p>
+                      ))}
                     {i.flags.length > 0 && (
                       <ul className="mt-2 space-y-0.5 text-xs font-semibold text-red-800">
                         {i.flags.map((f) => (
@@ -62,7 +73,7 @@ export default async function Ideas() {
                       </ul>
                     )}
                     {canEdit && (
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3">
                         <form action={moveIdea} className="flex items-center gap-1.5">
                           <input type="hidden" name="id" value={i.id} />
                           <label className="sr-only" htmlFor={`mv-${i.id}`}>Move {i.title} to</label>
